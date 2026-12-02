@@ -1,0 +1,20 @@
+{
+  "input": [
+    {
+      "asin": "B00JUM4DKC",
+      "domainCode": "com",
+      "sortBy": "recent",
+      "maxPages": 2,
+      "filterByStar": "all_stars",
+      "reviewerType": "all_reviews",
+      "formatType": "current_format",
+      "mediaType": "all_contents"
+    },
+    {
+      "asin": "B0CG1LGWR6",
+      "domainCode": "com",
+      "sortBy": "helpful",
+      "filterByStar": "one_star"
+    }
+  ]
+}

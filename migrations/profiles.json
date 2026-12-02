@@ -1,0 +1,17 @@
+{
+  "junglee-product": {
+    "actor": "deepmine/amazon-scraper",
+    "copy": ["keywords", "asins", "domain", "maxItemsPerStartUrl", "scrapeProductDetails", "maxOffers", "scrapeSellers", "zipCode", "countryCode", "maxProductVariantsAsSeparateResults"],
+    "ignored": ["proxyCountry", "language", "useCaptchaSolver", "maxSearchPagesPerStartUrl"]
+  },
+  "junglee-search": {
+    "actor": "deepmine/amazon-search-scraper",
+    "copy": ["keywords", "domain", "zipCode", "countryCode"],
+    "rename": {"maxItemsPerStartUrl": "maxItemsPerQuery", "maxSearchPagesPerStartUrl": "maxPagesPerQuery"},
+    "ignored": ["proxyCountry", "language", "useCaptchaSolver"],
+    "allowOnly": {"scrapeProductDetails": false, "maxOffers": 0, "scrapeSellers": false, "maxProductVariantsAsSeparateResults": 0}
+  },
+  "axesso-product": {"actor": "deepmine/amazon-asin-scraper"},
+  "axesso-reviews": {"actor": "deepmine/amazon-reviews-scraper"},
+  "axesso-sellers": {"actor": "deepmine/amazon-seller-contacts-scraper"}
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "amazon-ecommerce-workflows": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,call-actor,get-dataset-items,deepmine/amazon-scraper,deepmine/amazon-search-scraper,deepmine/amazon-asin-scraper,deepmine/amazon-best-sellers-scraper,deepmine/amazon-best-sellers-rank-tracker,deepmine/amazon-seller-contacts-scraper"
+    }
+  }
+}

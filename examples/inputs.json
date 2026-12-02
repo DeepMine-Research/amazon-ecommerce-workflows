@@ -1,0 +1,30 @@
+{
+  "search": {
+    "actor": "deepmine/amazon-search-scraper",
+    "input": {
+      "keywords": ["wireless earbuds"],
+      "domain": "www.amazon.com",
+      "maxItemsPerQuery": 10,
+      "maxPagesPerQuery": 1,
+      "includeSponsored": false
+    }
+  },
+  "product": {
+    "actor": "deepmine/amazon-asin-scraper",
+    "input": {
+      "asins": ["B0DCH8VDXF", "B00JUM4DKC"],
+      "domain": "www.amazon.com",
+      "maxOffers": 0
+    }
+  },
+  "reviews": {
+    "actor": "deepmine/amazon-reviews-scraper",
+    "input": {
+      "asins": ["B0935DN1BN"],
+      "country": "GB",
+      "sortBy": "recent",
+      "maxReviewsPerProduct": 20,
+      "maxItems": 20
+    }
+  }
+}

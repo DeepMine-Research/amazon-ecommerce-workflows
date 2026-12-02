@@ -1,0 +1,570 @@
+{
+  "amazon-scraper": {
+    "type": "object",
+    "properties": {
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "keywords": {
+        "type": "array"
+      },
+      "maxItemsPerStartUrl": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 100
+      },
+      "scrapeProductDetails": {
+        "type": "boolean",
+        "default": true
+      },
+      "maxOffers": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "scrapeSellers": {
+        "type": "boolean",
+        "default": false
+      },
+      "asins": {
+        "type": "array"
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "zipCode": {
+        "type": "string"
+      },
+      "countryCode": {
+        "type": "string"
+      },
+      "maxProductVariantsAsSeparateResults": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "maxSearchPagesPerStartUrl": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 9999
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32,
+        "default": 12
+      },
+      "language": {
+        "type": "string"
+      },
+      "scrapeProductVariantPrices": {
+        "type": "boolean"
+      },
+      "useCaptchaSolver": {
+        "type": "boolean"
+      },
+      "proxyCountry": {
+        "type": "string"
+      },
+      "locationDeliverableRoutes": {
+        "type": "array"
+      }
+    }
+  },
+  "amazon-search-scraper": {
+    "type": "object",
+    "properties": {
+      "keywords": {
+        "type": "array"
+      },
+      "searchUrls": {
+        "type": "array"
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "maxItemsPerQuery": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "sponsoredResults": {
+        "type": "boolean",
+        "default": false
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "price-asc",
+          "price-desc",
+          "reviews",
+          "newest",
+          "best-sellers"
+        ],
+        "default": "relevance"
+      },
+      "minPrice": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "maxPrice": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minRating": {
+        "type": "string",
+        "enum": [
+          "4.5",
+          "4",
+          "3.5",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "primeOnly": {
+        "type": "boolean",
+        "default": false
+      },
+      "includeSponsored": {
+        "type": "boolean",
+        "default": true
+      },
+      "zipCode": {
+        "type": "string"
+      },
+      "countryCode": {
+        "type": "string"
+      },
+      "maxPagesPerQuery": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "startUrls": {
+        "type": "array"
+      },
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "maxItemsPerStartUrl": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxSearchPagesPerStartUrl": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "scrapeProductDetails": {
+        "type": "boolean"
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32,
+        "default": 12
+      },
+      "language": {
+        "type": "string"
+      },
+      "useCaptchaSolver": {
+        "type": "boolean"
+      }
+    }
+  },
+  "amazon-asin-scraper": {
+    "type": "object",
+    "properties": {
+      "asins": {
+        "type": "array"
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "productUrls": {
+        "type": "array"
+      },
+      "maxOffers": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "default": 10
+      },
+      "zipCode": {
+        "type": "string"
+      },
+      "countryCode": {
+        "type": "string"
+      },
+      "maxProductVariantsAsSeparateResults": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 0
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "amazonDomain": {
+        "type": "string"
+      },
+      "asin": {
+        "type": "string"
+      },
+      "bulkAsins": {
+        "type": "string"
+      },
+      "startUrls": {
+        "type": "array"
+      },
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32,
+        "default": 12
+      },
+      "language": {
+        "type": "string"
+      },
+      "useCaptchaSolver": {
+        "type": "boolean"
+      },
+      "proxyCountry": {
+        "type": "string"
+      }
+    }
+  },
+  "amazon-reviews-scraper": {
+    "type": "object",
+    "properties": {
+      "productUrls": {
+        "type": "array"
+      },
+      "asins": {
+        "type": "array"
+      },
+      "country": {
+        "type": "string",
+        "enum": [
+          "US",
+          "GB",
+          "DE",
+          "CA",
+          "FR",
+          "ES",
+          "IT",
+          "JP",
+          "AU"
+        ],
+        "default": "US"
+      },
+      "sortBy": {
+        "type": "string",
+        "enum": [
+          "helpful",
+          "recent"
+        ],
+        "default": "helpful"
+      },
+      "filterByStar": {
+        "type": "string",
+        "enum": [
+          "all",
+          "five_star",
+          "four_star",
+          "three_star",
+          "two_star",
+          "one_star",
+          "positive",
+          "critical"
+        ],
+        "default": "all"
+      },
+      "verifiedPurchaseOnly": {
+        "type": "boolean",
+        "default": false
+      },
+      "maxReviewsPerProduct": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "default": 50
+      },
+      "maxItems": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "default": 500
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      }
+    }
+  },
+  "amazon-seller-contacts-scraper": {
+    "type": "object",
+    "properties": {
+      "startUrls": {
+        "type": "array"
+      },
+      "keywords": {
+        "type": "array"
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "maxSellersPerInput": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000,
+        "default": 100
+      },
+      "maxFeedbackPerSeller": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5000,
+        "default": 5
+      },
+      "findWebsite": {
+        "type": "boolean",
+        "default": false
+      },
+      "sellerIds": {
+        "type": "array"
+      },
+      "asins": {
+        "type": "array"
+      },
+      "maxProductsPerInput": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "default": 100
+      },
+      "maxItems": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000000
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "searchQueries": {
+        "type": "array"
+      },
+      "marketplaces": {
+        "type": "array"
+      },
+      "maxItemsPerStartUrl": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000000
+      }
+    }
+  },
+  "amazon-best-sellers-scraper": {
+    "type": "object",
+    "properties": {
+      "categoryUrls": {
+        "type": "array"
+      },
+      "maxItemsPerStartUrl": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000,
+        "default": 100
+      },
+      "detailedInformation": {
+        "type": "boolean",
+        "default": true
+      },
+      "depthOfCrawl": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "default": 1
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "listType": {
+        "type": "string",
+        "enum": [
+          "bestsellers",
+          "new-releases",
+          "movers-and-shakers",
+          "most-wished-for",
+          "most-gifted"
+        ],
+        "default": "bestsellers"
+      },
+      "zipCode": {
+        "type": "string"
+      },
+      "countryCode": {
+        "type": "string"
+      },
+      "maxCategories": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "default": 1000
+      },
+      "maxOffers": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 0
+      },
+      "maxProductVariantsAsSeparateResults": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 0
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "startUrls": {
+        "type": "array"
+      },
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "scrapeProductDetails": {
+        "type": "boolean"
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32,
+        "default": 12
+      },
+      "language": {
+        "type": "string"
+      },
+      "useCaptchaSolver": {
+        "type": "boolean"
+      }
+    }
+  },
+  "amazon-best-sellers-rank-tracker": {
+    "type": "object",
+    "properties": {
+      "categoryUrls": {
+        "type": "array"
+      },
+      "maxItemsPerStartUrl": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000,
+        "default": 100
+      },
+      "depthOfCrawl": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "default": 1
+      },
+      "domain": {
+        "type": "string",
+        "pattern": "^\\s*(https?://)?((www|smile|m)\\.)?amazon\\.[a-z.]{2,8}/?\\s*$",
+        "default": "www.amazon.com"
+      },
+      "listType": {
+        "type": "string",
+        "enum": [
+          "bestsellers",
+          "new-releases",
+          "movers-and-shakers",
+          "most-wished-for",
+          "most-gifted"
+        ],
+        "default": "bestsellers"
+      },
+      "maxCategories": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "default": 1000
+      },
+      "zipCode": {
+        "type": "string"
+      },
+      "countryCode": {
+        "type": "string"
+      },
+      "proxyConfiguration": {
+        "type": "object",
+        "default": {
+          "useApifyProxy": true
+        }
+      },
+      "startUrls": {
+        "type": "array"
+      },
+      "categoryOrProductUrls": {
+        "type": "array"
+      },
+      "detailedInformation": {
+        "type": "boolean"
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 32,
+        "default": 12
+      },
+      "language": {
+        "type": "string"
+      },
+      "useCaptchaSolver": {
+        "type": "boolean"
+      }
+    }
+  }
+}

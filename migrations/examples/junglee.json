@@ -1,0 +1,8 @@
+{
+  "categoryOrProductUrls": [{"url": "https://www.amazon.com/s?k=wireless+earbuds"}],
+  "maxItemsPerStartUrl": 10,
+  "maxSearchPagesPerStartUrl": 1,
+  "scrapeProductDetails": false,
+  "maxOffers": 0,
+  "scrapeSellers": false
+}

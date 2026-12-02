@@ -1,0 +1,466 @@
+{
+  "name": "Amazon Review Intelligence to Notion or CRM",
+  "nodes": [
+    {
+      "name": "Schedule",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000001",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Run Manually",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000002",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        155
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Choose Review Source",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000003",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Use 'preview' for public product-page reviews or 'reviews' if you have access.\nconst source = 'preview';\n// Use 'crm' to send to the webhook instead of Notion.\nconst destination = 'notion';\nconst sources = {\n  \"preview\": {\n    \"actor\": \"deepmine/amazon-asin-scraper\",\n    \"input\": {\n      \"asins\": [\n        \"B0935DN1BN\"\n      ],\n      \"domain\": \"www.amazon.co.uk\",\n      \"maxOffers\": 0\n    }\n  },\n  \"reviews\": {\n    \"actor\": \"deepmine/amazon-reviews-scraper\",\n    \"input\": {\n      \"asins\": [\n        \"B0935DN1BN\"\n      ],\n      \"country\": \"GB\",\n      \"sortBy\": \"recent\",\n      \"maxReviewsPerProduct\": 20,\n      \"maxItems\": 20\n    }\n  }\n};\nif (!Object.hasOwn(sources, source) || !['notion', 'crm'].includes(destination)) throw new Error('Check the source and destination.');\nreturn [{ json: { ...sources[source], destination } }];"
+      }
+    },
+    {
+      "name": "Start Actor",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000004",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "={{ \"https://api.apify.com/v2/acts/\" + $json.actor.replace(\"/\", \"~\") + \"/runs?timeout=240&maxTotalChargeUsd=0.20\" }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.input }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Wait 15 Seconds",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000005",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Get Run Status",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000006",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Run Still Active?",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000007",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "571d45a9-b25d-4a0e-a30c-200000000906",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data?.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Check Actor Success",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000008",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId } }];"
+      }
+    },
+    {
+      "name": "Read Dataset",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000009",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        155
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?limit=100",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Extract Review Signals",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000010",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of Amazon results.');\nconst amazonLink = (url) => typeof url === 'string' &&\n  /^https:\\/\\/(?:(?:www|smile|m)\\.)?amazon\\.[a-z.]{2,8}\\/(?!\\/)[^\\s<>|\\\\]+$/i.test(url) ? url : null;\nconst marketplace = (url) => url.split('/')[2].toLowerCase().replace(/^(?:www|smile|m)\\./, '');\nconst now = Date.now();\nconst cutoff = now - 30 * 86_400_000;\nconst delivered = $getWorkflowStaticData('global').reviews ?? {};\nconst seen = new Set();\nconst out = [];\nconst text = (value, limit) => typeof value === 'string' ? [...value.trim()].slice(0, limit).join('') : '';\nconst fromJson = (value) => {\n  try { return typeof value === 'string' ? JSON.parse(value) : value; }\n  catch { return null; }\n};\n\nfor (const row of rows) {\n  const asin = row?.asin;\n  if (typeof asin !== 'string' || !/^[A-Z0-9]{10}$/.test(asin)) continue;\n  const preview = Array.isArray(row.topReviews);\n  const productUrl = amazonLink(preview ? row.url : row.productUrl);\n  if (!productUrl) continue;\n  const store = marketplace(productUrl);\n  for (const raw of preview ? row.topReviews : [row]) {\n    const r = fromJson(raw);\n    if (!r) continue;\n    const id = preview ? r.id : r.reviewId;\n    const rating = preview ? r.stars : r.rating;\n    const verified = typeof r.verifiedPurchase === 'boolean' ? r.verifiedPurchase : null;\n    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id)\n        || !Number.isFinite(rating) || rating < 1 || rating > 5) continue;\n    const low = rating <= 2;\n    if (!low && verified !== true) continue;\n    const key = [store, asin, id].join(':');\n    if (seen.has(key) || delivered[key] >= cutoff) continue;\n    const source = amazonLink(preview ? r.url : r.reviewUrl) ?? productUrl;\n    seen.add(key);\n    out.push({ json: {\n      review_key: key, asin, marketplace: store, rating, low_rating: low,\n      verified_purchase: verified, review_date: text(r.date, 32), source_url: source,\n      title: text(r.title, 120), excerpt: text(r.text, 1400),\n    } });\n  }\n}\nreturn out;"
+      }
+    },
+    {
+      "name": "Use CRM Webhook?",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000011",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        155
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "571d45a9-b25d-4a0e-a30c-200000000910",
+              "leftValue": "={{ $('Choose Review Source').first().json.destination === 'crm' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Send Review to CRM Webhook",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000012",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "url": "https://example.invalid/amazon-reviews",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Create Notion Page",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000013",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        310
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\nconst r = $json;\nconst richText = (content) => content ? [{ text: { content } }] : [];\nreturn {\n  parent: { type: 'data_source_id', data_source_id: 'REPLACE_WITH_NOTION_DATA_SOURCE_ID' },\n  properties: {\n    'Review Key': { title: richText(r.review_key) },\n    'ASIN': { rich_text: richText(r.asin) },\n    'Marketplace': { rich_text: richText(r.marketplace) },\n    'Rating': { number: r.rating },\n    'Low Rating': { checkbox: r.low_rating },\n    'Verification': { rich_text: richText(r.verified_purchase === null ? 'Unknown' : r.verified_purchase ? 'Verified' : 'Not marked') },\n    'Review Date': { rich_text: richText(r.review_date) },\n    'Source': { url: r.source_url },\n    'Review Title': { rich_text: richText(r.title) },\n    'Excerpt': { rich_text: richText(r.excerpt) },\n  },\n};\n})() }}",
+        "options": {
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 350
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Remember Delivered Reviews",
+      "id": "571d45a9-b25d-4a0e-a30c-200000000014",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst cutoff = now - 30 * 86_400_000;\nconst reviews = Object.fromEntries(Object.entries(state.reviews ?? {}).filter(([, time]) => time >= cutoff));\nfor (const { json } of $('Extract Review Signals').all()) reviews[json.review_key] = now;\nstate.reviews = reviews;\nreturn $input.all();"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Choose Review Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Choose Review Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Review Source": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Actor Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Actor Success": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Extract Review Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Review Signals": {
+      "main": [
+        [
+          {
+            "node": "Use CRM Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use CRM Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Send Review to CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Notion Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Review to CRM Webhook": {
+      "main": [
+        [
+          {
+            "node": "Remember Delivered Reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Notion Page": {
+      "main": [
+        [
+          {
+            "node": "Remember Delivered Reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 420
+  },
+  "active": false
+}

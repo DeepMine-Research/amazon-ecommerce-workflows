@@ -1,0 +1,507 @@
+{
+  "name": "Amazon Price and Stock Alerts to Slack and Sheets",
+  "nodes": [
+    {
+      "name": "Schedule",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000001",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Run Manually",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000002",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        155
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Start Actor",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000003",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~amazon-scraper/runs?timeout=240&maxTotalChargeUsd=0.20",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"asins\": [\n    \"B0DCH8VDXF\",\n    \"B00JUM4DKC\"\n  ],\n  \"domain\": \"www.amazon.com\",\n  \"maxItemsPerStartUrl\": 10,\n  \"scrapeProductDetails\": true,\n  \"maxOffers\": 0\n}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Wait 15 Seconds",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000004",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "name": "Get Run Status",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000005",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "name": "Run Still Active?",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000006",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "571d45a9-b25d-4a0e-a30c-100000000905",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data?.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Check Actor Success",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000007",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId } }];"
+      }
+    },
+    {
+      "name": "Read Dataset",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000008",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        155
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?limit=100",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Compare Product Observations",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000009",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of Amazon results.');\nconst amazonLink = (url) => typeof url === 'string' &&\n  /^https:\\/\\/(?:(?:www|smile|m)\\.)?amazon\\.[a-z.]{2,8}\\/(?!\\/)[^\\s<>|\\\\]+$/i.test(url) ? url : null;\nconst marketplace = (url) => url.split('/')[2].toLowerCase().replace(/^(?:www|smile|m)\\./, '');\nconst ttl = 30 * 86_400_000;\nconst now = Date.now();\nconst prior = $getWorkflowStaticData('global').products ?? {};\nconst next = Object.fromEntries(Object.entries(prior).filter(([, p]) => p.seen >= now - ttl));\nconst observed = new Set();\nconst records = [];\nfor (const row of rows) {\n  const url = amazonLink(row?.url);\n  if (!url || !/^[A-Z0-9]{10}$/.test(row?.asin) || row.noResults) continue;\n  const store = marketplace(url);\n  const key = store + ':' + row.asin;\n  if (observed.has(key)) continue;\n\n  // A price range is not an individual featured price.\n  const hasPrice = Number.isFinite(row.priceValue) && row.priceValue >= 0 && !row.priceRange\n    && typeof row.currency === 'string' && /^[A-Z]{3}$/.test(row.currency);\n  const hasStock = typeof row.inStock === 'boolean';\n  if (!hasPrice && !hasStock) continue;\n  observed.add(key);\n\n  const previous = prior[key] ?? {};\n  const condition = typeof row.condition === 'string' ? row.condition : null;\n  const samePriceContext = hasPrice && previous.priceAt >= now - ttl\n    && previous.currency === row.currency && previous.condition === condition;\n  const previousStock = previous.stockAt >= now - ttl ? previous.stock : null;\n  const priceDrop = samePriceContext && row.priceValue < previous.price;\n  const stockChange = hasStock && previousStock !== null && previousStock !== row.inStock;\n  next[key] = {\n    ...previous, seen: now,\n    ...(hasPrice ? { priceAt: now, price: row.priceValue, currency: row.currency, condition } : {}),\n    ...(hasStock ? { stockAt: now, stock: row.inStock } : {}),\n  };\n  records.push({\n    observed_at: new Date(now).toISOString(), marketplace: store, asin: row.asin,\n    currency: hasPrice ? row.currency : '', price: hasPrice ? row.priceValue : '',\n    previous_price: samePriceContext ? previous.price : '',\n    in_stock: hasStock ? row.inStock : '', previous_in_stock: previousStock ?? '',\n    signal: [priceDrop ? 'price_drop' : '', stockChange ? 'stock_change' : ''].filter(Boolean).join(','),\n    product_url: url,\n  });\n}\nif (!records.length) return [];\nreturn [{ json: { records, next } }];"
+      }
+    },
+    {
+      "name": "Prepare Sheet Rows",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000010",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        155
+      ],
+      "parameters": {
+        "jsCode": "return $input.first().json.records.map((json) => ({ json }));"
+      }
+    },
+    {
+      "name": "Append Observations to Google Sheets",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000011",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        155
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Observations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": []
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Prepare Slack Digest",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000012",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const changes = $('Compare Product Observations').first().json.records.filter((row) => row.signal);\nconst sample = changes.slice(0, 20);\nconst lines = sample.map((row) => {\n  const details = [];\n  if (row.signal.includes('price_drop')) {\n    details.push(row.currency + ' ' + row.previous_price + ' to ' + row.price);\n  }\n  if (row.signal.includes('stock_change')) details.push(row.in_stock ? 'back in stock' : 'out of stock');\n  return row.marketplace + ' ' + row.asin + ': ' + details.join(', ');\n});\nif (changes.length > sample.length) lines.push('See the sheet for ' + (changes.length - sample.length) + ' more.');\nreturn [{ json: { send: changes.length > 0, text: ['Amazon price and stock changes', ...lines].join('\\n') } }];"
+      }
+    },
+    {
+      "name": "Changes Found?",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000013",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        155
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "571d45a9-b25d-4a0e-a30c-100000000912",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Post Price and Stock Alert to Slack",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000014",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3120,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      }
+    },
+    {
+      "name": "Check Slack Delivery",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000015",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        0
+      ],
+      "parameters": {
+        "jsCode": "if ($input.first().json.ok !== true) throw new Error('Slack did not confirm delivery.');\nreturn $input.all();"
+      }
+    },
+    {
+      "name": "Remember Product Observations",
+      "id": "571d45a9-b25d-4a0e-a30c-100000000016",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        155
+      ],
+      "parameters": {
+        "jsCode": "const compared = $('Compare Product Observations').first().json;\n$getWorkflowStaticData('global').products = compared.next;\nreturn [{ json: { observations: compared.records.length } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Actor Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Actor Success": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Compare Product Observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Product Observations": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sheet Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sheet Rows": {
+      "main": [
+        [
+          {
+            "node": "Append Observations to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Observations to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Prepare Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Changes Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changes Found?": {
+      "main": [
+        [
+          {
+            "node": "Post Price and Stock Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remember Product Observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Price and Stock Alert to Slack": {
+      "main": [
+        [
+          {
+            "node": "Check Slack Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slack Delivery": {
+      "main": [
+        [
+          {
+            "node": "Remember Product Observations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 420
+  },
+  "active": false
+}
