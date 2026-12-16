@@ -12,14 +12,12 @@ Find Amazon products, watch prices and stock, and send review signals to your te
 
 | Apify Store listing | Actor slug | Use it for | Starting inputs |
 | --- | --- | --- | --- |
-| [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) | `deepmine/amazon-scraper` | Search, product, and ranked-list pages with optional full product details | `categoryOrProductUrls`, `keywords`, or `asins` |
+| [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) | `deepmine/amazon-scraper` | Search, product, and ranked-list pages: prices, availability, offers, review previews, and Best Sellers rank | `categoryOrProductUrls`, `keywords`, or `asins` |
 | [Amazon Search Scraper](https://apify.com/deepmine/amazon-search-scraper) | `deepmine/amazon-search-scraper` | Keyword results, prices shown on result cards, and rank | `keywords` or `searchUrls` |
-| [Amazon ASIN Scraper](https://apify.com/deepmine/amazon-asin-scraper) | `deepmine/amazon-asin-scraper` | Product prices, availability, offers, and review previews | `asins` or `productUrls` |
 | [Amazon Best Sellers Scraper](https://apify.com/deepmine/amazon-best-sellers-scraper) | `deepmine/amazon-best-sellers-scraper` | Best Sellers and related charts with optional product details | `categoryUrls` |
-| [Amazon Best Sellers Rank Tracker](https://apify.com/deepmine/amazon-best-sellers-rank-tracker) | `deepmine/amazon-best-sellers-rank-tracker` | Repeated snapshots of category rank | `categoryUrls` |
 | [Amazon Seller Contacts Scraper](https://apify.com/deepmine/amazon-seller-contacts-scraper) | `deepmine/amazon-seller-contacts-scraper` | Third-party seller profiles and the products they sell | `startUrls`, `sellerIds`, or `asins` |
 
-For reviews, the ASIN Actor returns the reviews visible on each product page in `topReviews`. Amazon may show a short preview or no reviews to signed-out visitors, including when ratings are visible.
+For reviews, Amazon Scraper returns the reviews visible on each product page in `topReviews`. Amazon may show a short preview or no reviews to signed-out visitors, including when ratings are visible.
 
 ## Run a quickstart
 
@@ -79,7 +77,7 @@ The workflow keeps reviews rated two stars or less and reviews marked as verifie
 2. Copy the [amazon-ecommerce skill](skills/amazon-ecommerce/SKILL.md) folder into `.claude/skills/` for Claude Code or `.cursor/skills/` for Cursor. In another agent, provide the skill file as project instructions.
 3. Try asking: “Find up to ten Amazon UK results for wireless earbuds. Give me the ASINs and source URLs. Note any missing prices.” Fetch the Actor schema and confirm the run limit first.
 
-The MCP config lists every Actor in the table above. For reviews, ask the agent to read `topReviews` from Amazon ASIN Scraper.
+The MCP config lists every Actor in the table above. For reviews, ask the agent to read `topReviews` from Amazon Scraper.
 
 ## Verify locally
 

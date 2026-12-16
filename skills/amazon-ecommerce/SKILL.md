@@ -10,12 +10,12 @@ Use the Apify MCP connection in [the repository setup guide](https://github.com/
 | Goal | Actor | Starting inputs |
 | --- | --- | --- |
 | Discover products or check search rank | `deepmine/amazon-search-scraper` | `keywords` or `searchUrls`, then `maxItemsPerQuery` |
-| Look up current price and stock | `deepmine/amazon-asin-scraper` | `asins` or `productUrls`; set `maxOffers` to 0 if you only need the featured offer |
+| Look up current price and stock | `deepmine/amazon-scraper` | `asins` or `categoryOrProductUrls`; set `maxOffers` to 0 if you only need the featured offer |
 | Start from search and collect full details in one run | `deepmine/amazon-scraper` | `categoryOrProductUrls` or `keywords`, plus `scrapeProductDetails` |
 | Research bestseller lists | `deepmine/amazon-best-sellers-scraper` | `categoryUrls`, `maxItemsPerStartUrl` |
-| Track a list's ranks | `deepmine/amazon-best-sellers-rank-tracker` | `categoryUrls`, `maxItemsPerStartUrl` |
+| Track a list's ranks | `deepmine/amazon-scraper` | Best Sellers list URLs in `categoryOrProductUrls`, `maxItemsPerStartUrl`, `scrapeProductDetails: false`; read `position` |
 | Find third-party sellers | `deepmine/amazon-seller-contacts-scraper` | `startUrls` or `sellerIds`, then `maxSellersPerInput` |
-| Inspect review signals | `deepmine/amazon-asin-scraper` | `asins` and `domain`, or `productUrls`; set `maxOffers` to 0 and read `topReviews` |
+| Inspect review signals | `deepmine/amazon-scraper` | `asins` and `domain`, or `categoryOrProductUrls`; set `maxOffers` to 0 and read `topReviews` |
 
 1. Fetch the selected Actor's input schema before calling it. The review Actor requires separate access.
 2. Read the run's dataset after success. Keep product or review URLs as citations and report the marketplace.

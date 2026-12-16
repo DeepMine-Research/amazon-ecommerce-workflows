@@ -15,7 +15,7 @@ SCHEMA_KEYS = frozenset("""
     minItems maxItems uniqueItems minLength maxLength required properties additionalProperties
     anyOf oneOf allOf format const multipleOf minProperties maxProperties not if then else
 """.split())
-PRODUCT = "amazon-asin-scraper"
+PRODUCT = "amazon-scraper"
 SEARCH = "amazon-search-scraper"
 SELLERS = "amazon-seller-contacts-scraper"
 CORE = "amazon-scraper"
@@ -199,7 +199,7 @@ class RepositoryTests(unittest.TestCase):
                 "scrapeProductDetails": False, "maxOffers": 0, "scrapeSellers": False}]),
             "junglee-search": ("junglee.json", [{"searchUrls": ["https://www.amazon.com/s?k=wireless+earbuds"],
                                                 "maxItemsPerQuery": 10, "maxPagesPerQuery": 1}]),
-            "axesso-product": ("axesso-products.json", [{"productUrls": urls, "maxOffers": 0}]),
+            "axesso-product": ("axesso-products.json", [{"categoryOrProductUrls": urls, "maxOffers": 0}]),
             "axesso-sellers": ("axesso-products.json", [{"startUrls": urls, "maxSellersPerInput": 10,
                                                          "maxFeedbackPerSeller": 0}]),
             "axesso-reviews": ("axesso-reviews.json", [{"asins": ["B00JUM4DKC", "B0CG1LGWR6"], "domain": "www.amazon.com",

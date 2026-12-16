@@ -135,7 +135,7 @@ def convert(mode, source):
         if mode == "axesso-sellers":
             inputs = [{"startUrls": objects, "maxSellersPerInput": 10, "maxFeedbackPerSeller": 0}]
         else:
-            inputs = [{"productUrls": objects, "maxOffers": 0}]
+            inputs = [{"categoryOrProductUrls": objects, "maxOffers": 0}]
     for data in inputs:
         validate(actor, data)
     return {"runs": [{"actor": actor, "input": data} for data in inputs], "warnings": warnings}

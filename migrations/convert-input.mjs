@@ -132,7 +132,7 @@ export function convert(mode, source) {
     const objects = links.map((url) => ({ url }));
     inputs = mode === 'axesso-sellers'
       ? [{ startUrls: objects, maxSellersPerInput: 10, maxFeedbackPerSeller: 0 }]
-      : [{ productUrls: objects, maxOffers: 0 }];
+      : [{ categoryOrProductUrls: objects, maxOffers: 0 }];
   }
   return { runs: inputs.map((input) => {
     validate(actor, input);

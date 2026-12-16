@@ -10,7 +10,7 @@
     }
   },
   "product": {
-    "actor": "deepmine/amazon-asin-scraper",
+    "actor": "deepmine/amazon-scraper",
     "input": {
       "asins": ["B0DCH8VDXF", "B00JUM4DKC"],
       "domain": "www.amazon.com",
@@ -18,7 +18,7 @@
     }
   },
   "reviews": {
-    "actor": "deepmine/amazon-asin-scraper",
+    "actor": "deepmine/amazon-scraper",
     "input": {
       "asins": ["B0935DN1BN"],
       "domain": "www.amazon.co.uk",
