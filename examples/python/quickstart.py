@@ -1,4 +1,4 @@
-"""Run one small Amazon search, product lookup, or review poll."""
+"""Run one small Amazon search, product lookup, or review preview."""
 
 import argparse
 import json

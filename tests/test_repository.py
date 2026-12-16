@@ -15,7 +15,6 @@ SCHEMA_KEYS = frozenset("""
     minItems maxItems uniqueItems minLength maxLength required properties additionalProperties
     anyOf oneOf allOf format const multipleOf minProperties maxProperties not if then else
 """.split())
-REVIEW = "amazon-reviews-scraper"
 PRODUCT = "amazon-asin-scraper"
 SEARCH = "amazon-search-scraper"
 SELLERS = "amazon-seller-contacts-scraper"
@@ -113,7 +112,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_markdown_and_actor_links(self):
         repo = "https://github.com/DeepMine-Research/amazon-ecommerce-workflows"
-        public_slugs = set(CONTRACTS) - {REVIEW}
+        public_slugs = set(CONTRACTS)
         readme = (ROOT / "README.md").read_text()
         listed = set(re.findall(r"https://apify\.com/deepmine/([a-z-]+)\)", readme))
         self.assertEqual(listed, public_slugs)
@@ -171,7 +170,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_quickstarts_emit_expected_actor_requests(self):
         expected = read_json(ROOT / "examples/inputs.json")
-        for example, slug in {"search": SEARCH, "product": PRODUCT, "reviews": REVIEW}.items():
+        for example, slug in {"search": SEARCH, "product": PRODUCT, "reviews": PRODUCT}.items():
             for cli in ((sys.executable, "examples/python/quickstart.py"), ("node", "examples/node/quickstart.mjs")):
                 with self.subTest(example=example, cli=cli[0]):
                     output = run(*cli, example, "--print-input")
@@ -185,19 +184,15 @@ class RepositoryTests(unittest.TestCase):
         output = run("node", "tests/workflow-inputs.mjs")
         self.assertEqual(output.returncode, 0, output.stderr)
         requests = strict_json(output.stdout)
-        self.assertEqual([r["actor"] for r in requests], ["deepmine/" + slug for slug in (CORE, PRODUCT, REVIEW)])
+        self.assertEqual([r["actor"] for r in requests], ["deepmine/" + slug for slug in (CORE, PRODUCT)])
         for request in requests:
             self.check_request(request)
         self.assertTrue(requests[0]["input"]["scrapeProductDetails"])
-        self.assertEqual(requests[2], read_json(ROOT / "examples/inputs.json")["reviews"])
+        self.assertEqual(requests[1], read_json(ROOT / "examples/inputs.json")["reviews"])
 
     def test_documented_conversion_examples(self):
         inputs = ROOT / "migrations/examples"
         urls = [{"url": "https://www.amazon.de/dp/B00LH3DMUO"}, {"url": "https://www.amazon.com/dp/B00JUM4DKC"}]
-        reviews = [
-            {"asins": ["B00JUM4DKC"], "country": "US", "sortBy": "recent", "filterByStar": "all"},
-            {"asins": ["B0CG1LGWR6"], "country": "US", "sortBy": "helpful", "filterByStar": "one_star"},
-        ]
         cases = {
             "junglee-product": ("junglee.json", [{"categoryOrProductUrls": [
                 {"url": "https://www.amazon.com/s?k=wireless+earbuds"}], "maxItemsPerStartUrl": 10,
@@ -207,7 +202,8 @@ class RepositoryTests(unittest.TestCase):
             "axesso-product": ("axesso-products.json", [{"productUrls": urls, "maxOffers": 0}]),
             "axesso-sellers": ("axesso-products.json", [{"startUrls": urls, "maxSellersPerInput": 10,
                                                          "maxFeedbackPerSeller": 0}]),
-            "axesso-reviews": ("axesso-reviews.json", [{**r, "maxReviewsPerProduct": 20, "maxItems": 20} for r in reviews]),
+            "axesso-reviews": ("axesso-reviews.json", [{"asins": ["B00JUM4DKC", "B0CG1LGWR6"], "domain": "www.amazon.com",
+                                                         "maxOffers": 0}]),
         }
         self.assertEqual(set(cases), set(PROFILES))
         for profile, (file, expected) in cases.items():
@@ -229,7 +225,8 @@ class RepositoryTests(unittest.TestCase):
             "input": [{"asin": "b00jum4dkc", "domainCode": "co.uk"}] * 2,
         }))
         self.assertEqual(len(duplicate["runs"]), 1)
-        self.assertEqual(duplicate["runs"][0]["input"]["country"], "GB")
+        self.assertEqual(duplicate["runs"][0]["input"], {"asins": ["B00JUM4DKC"], "domain": "www.amazon.co.uk",
+                                                         "maxOffers": 0})
 
         for profile, data in [
             ("junglee-product", {}),

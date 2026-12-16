@@ -18,13 +18,11 @@
     }
   },
   "reviews": {
-    "actor": "deepmine/amazon-reviews-scraper",
+    "actor": "deepmine/amazon-asin-scraper",
     "input": {
       "asins": ["B0935DN1BN"],
-      "country": "GB",
-      "sortBy": "recent",
-      "maxReviewsPerProduct": 20,
-      "maxItems": 20
+      "domain": "www.amazon.co.uk",
+      "maxOffers": 0
     }
   }
 }

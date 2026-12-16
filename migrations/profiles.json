@@ -12,6 +12,6 @@
     "allowOnly": {"scrapeProductDetails": false, "maxOffers": 0, "scrapeSellers": false, "maxProductVariantsAsSeparateResults": 0}
   },
   "axesso-product": {"actor": "deepmine/amazon-asin-scraper"},
-  "axesso-reviews": {"actor": "deepmine/amazon-reviews-scraper"},
+  "axesso-reviews": {"actor": "deepmine/amazon-asin-scraper"},
   "axesso-sellers": {"actor": "deepmine/amazon-seller-contacts-scraper"}
 }

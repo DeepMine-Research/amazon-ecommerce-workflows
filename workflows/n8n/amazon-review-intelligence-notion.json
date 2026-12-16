@@ -42,7 +42,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Use 'preview' for public product-page reviews or 'reviews' if you have access.\nconst source = 'preview';\n// Use 'crm' to send to the webhook instead of Notion.\nconst destination = 'notion';\nconst sources = {\n  \"preview\": {\n    \"actor\": \"deepmine/amazon-asin-scraper\",\n    \"input\": {\n      \"asins\": [\n        \"B0935DN1BN\"\n      ],\n      \"domain\": \"www.amazon.co.uk\",\n      \"maxOffers\": 0\n    }\n  },\n  \"reviews\": {\n    \"actor\": \"deepmine/amazon-reviews-scraper\",\n    \"input\": {\n      \"asins\": [\n        \"B0935DN1BN\"\n      ],\n      \"country\": \"GB\",\n      \"sortBy\": \"recent\",\n      \"maxReviewsPerProduct\": 20,\n      \"maxItems\": 20\n    }\n  }\n};\nif (!Object.hasOwn(sources, source) || !['notion', 'crm'].includes(destination)) throw new Error('Check the source and destination.');\nreturn [{ json: { ...sources[source], destination } }];"
+        "jsCode": "// 'preview' reads the reviews shown on each public product page.\nconst source = 'preview';\n// Use 'crm' to send to the webhook instead of Notion.\nconst destination = 'notion';\nconst sources = {\n  \"preview\": {\n    \"actor\": \"deepmine/amazon-asin-scraper\",\n    \"input\": {\n      \"asins\": [\n        \"B0935DN1BN\"\n      ],\n      \"domain\": \"www.amazon.co.uk\",\n      \"maxOffers\": 0\n    }\n  }\n};\nif (!Object.hasOwn(sources, source) || !['notion', 'crm'].includes(destination)) throw new Error('Check the source and destination.');\nreturn [{ json: { ...sources[source], destination } }];"
       }
     },
     {

@@ -69,7 +69,7 @@ test('n8n exports have the expected structure and reachable destinations', () =>
       items: [{ json: { data: { status: 'SUCCEEDED', defaultDatasetId: 'dataset-id' } } }],
     }), [{ json: { datasetId: 'dataset-id' } }]);
   }
-  assert.equal(actorRequests().length, 3);
+  assert.equal(actorRequests().length, 2);
   assert.deepEqual(main(price, 'Changes Found?'), [
     'Post Price and Stock Alert to Slack', 'Remember Product Observations',
   ]);

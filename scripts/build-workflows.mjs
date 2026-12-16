@@ -9,10 +9,7 @@ const priceInput = {
   maxItemsPerStartUrl: 10, scrapeProductDetails: true, maxOffers: 0,
 };
 const reviewInput = {
-  preview: { actor: 'deepmine/amazon-asin-scraper', input: {
-    asins: inputs.reviews.input.asins, domain: 'www.amazon.co.uk', maxOffers: 0,
-  } },
-  reviews: inputs.reviews,
+  preview: inputs.reviews,
 };
 const dataset = String.raw`
 const rows = $input.first().json.body;
@@ -181,7 +178,7 @@ function buildWorkflow(kind) {
   node('Run Manually', 'manualTrigger', 1, 0, 1, {});
   if (!price) {
     code('Choose Review Source', 1, 0, [
-      "// Use 'preview' for public product-page reviews or 'reviews' if you have access.",
+      "// 'preview' reads the reviews shown on each public product page.",
       "const source = 'preview';",
       "// Use 'crm' to send to the webhook instead of Notion.",
       "const destination = 'notion';",

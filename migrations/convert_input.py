@@ -15,6 +15,7 @@ HOST = r"(?:(?:www|smile|m)\.)?amazon\.[a-z.]{2,8}"
 PRODUCT = rf"/(?:dp|gp/product|gp/aw/d)/{ASIN}(?:/|$)"
 REVIEW_COUNTRIES = {"com": "US", "co.uk": "GB", "de": "DE", "ca": "CA", "fr": "FR",
                     "es": "ES", "it": "IT", "co.jp": "JP", "com.au": "AU"}
+STARS = ("all_stars", "five_star", "four_star", "three_star", "two_star", "one_star", "positive", "critical")
 TYPES = {"array": list, "boolean": bool, "integer": int, "string": str, "object": dict}
 
 
@@ -94,28 +95,28 @@ def axesso_reviews(source, warnings):
     keys(source, ["input"])
     rows = source.get("input")
     ensure(type(rows) is list and rows, "Supply a nonempty Axesso review input list")
-    result = []
+    groups = {}
     for row in rows:
         keys(row, ["asin", "domainCode", "sortBy", "maxPages", "filterByStar", "reviewerType", "formatType", "mediaType"])
         asin, domain = row.get("asin"), row.get("domainCode")
         ensure(type(asin) is str and re.fullmatch(ASIN, asin), "asin: expected a 10-character ASIN")
         ensure(type(domain) is str and domain in REVIEW_COUNTRIES, "domainCode: unsupported review marketplace")
+        ensure(row.get("sortBy", "helpful") in ("helpful", "recent"), "sortBy: unsupported value")
+        ensure(row.get("filterByStar", "all_stars") in STARS, "filterByStar: unsupported value")
         ensure(row.get("reviewerType", "all_reviews") == "all_reviews", "reviewerType: unsupported filter")
         ensure(row.get("formatType", "current_format") == "current_format", "formatType: unsupported filter")
         ensure(row.get("mediaType", "all_contents") == "all_contents", "mediaType: unsupported filter")
         ensure("maxPages" not in row or (type(row["maxPages"]) is int and row["maxPages"] >= 1),
                "maxPages: expected a positive integer")
-        stars = row.get("filterByStar", "all_stars")
-        data = {"asins": [asin.upper()], "country": REVIEW_COUNTRIES[domain], "sortBy": row.get("sortBy", "helpful"),
-                "filterByStar": "all" if stars == "all_stars" else stars,
-                "maxReviewsPerProduct": 20, "maxItems": 20}
-        if data not in result:
-            result.append(data)
-    if any("maxPages" in row for row in rows):
-        warnings.append("maxPages has no equivalent. Each proposed run is capped at 20 reviews.")
-    if any("formatType" in row for row in rows):
-        warnings.append("Check variant coverage: current_format has no matching input.")
-    return result
+        asins = groups.setdefault(domain, [])
+        if asin.upper() not in asins:
+            asins.append(asin.upper())
+    warnings.append("Reviews come from the preview on each product page (topReviews). "
+                    "Amazon may show a short sample or none to signed-out visitors.")
+    if any(key in row for row in rows for key in ("sortBy", "filterByStar", "maxPages", "formatType")):
+        warnings.append("sortBy, filterByStar, maxPages, and formatType have no equivalent. "
+                        "Filter topReviews after the run.")
+    return [{"asins": asins, "domain": "www.amazon." + domain, "maxOffers": 0} for domain, asins in groups.items()]
 
 
 def convert(mode, source):

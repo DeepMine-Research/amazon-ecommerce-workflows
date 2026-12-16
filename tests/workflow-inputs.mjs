@@ -43,7 +43,7 @@ export function actorRequests() {
   const reviews = node(reviewFlow, 'Start Actor').parameters;
   return [
     { url: price.url, input: JSON.parse(price.jsonBody) },
-    ...['preview', 'reviews'].map((source) => {
+    ...['preview'].map((source) => {
       const [{ json }] = useNode(reviewFlow, 'Choose Review Source', {
         configure: (code) => code.replace("const source = 'preview';", "const source = '" + source + "';"),
       });

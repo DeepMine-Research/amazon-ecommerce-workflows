@@ -14,10 +14,10 @@ The commands read a file or `-` for standard input. They print `runs` and `warni
 | --- | --- | --- |
 | Product details | `urls` array of Amazon product links | `productUrls` as URL objects, with `maxOffers` set to 0 |
 | Third-party seller lookup | Reuse the product export's `urls` array | `startUrls` as URL objects, with `maxSellersPerInput` set to 10 and `maxFeedbackPerSeller` set to 0 |
-| Product reviews | `input` array of objects with `asin` and `domainCode` | One proposed run per distinct converted request, using `asins`, `country`, `sortBy`, and `filterByStar` |
+| Product reviews | `input` array of objects with `asin` and `domainCode` | One ASIN Actor run per marketplace, using `asins` and `domain`, with `maxOffers` set to 0 |
 
-The reviews converter maps `all_stars` to `all` and keeps supported star filters such as `one_star`. It keeps `helpful` and `recent` sort selection. It uses a starter cap of 20 reviews per run; `maxPages` has no direct match. It accepts the exported values `all_reviews`, `current_format`, and `all_contents`. Check variant coverage because the target has no matching format setting. Other reviewer, format, or media filters require manual review and stop conversion.
+The reviews converter groups ASINs by marketplace and reads the reviews shown on each product page from `topReviews`. Sort, star filter, `maxPages`, and format settings have no direct match, so the converter warns and you filter `topReviews` after the run. It accepts the exported values `all_reviews`, `current_format`, and `all_contents`. Other reviewer, format, or media filters require manual review and stop conversion.
 
-Review runs require access to `deepmine/amazon-reviews-scraper`. The public ASIN Actor exposes `topReviews` previews as an alternative. Compare a sample on your existing marketplace and child ASINs before switching. A preview may show few or no reviews. Seller results cover third-party sellers, and available contact details vary by marketplace.
+Compare a sample on your existing marketplace and child ASINs before switching. Amazon may show few or no reviews to signed-out visitors. Seller results cover third-party sellers, and available contact details vary by marketplace.
 
 [Back to the workflows](../README.md).

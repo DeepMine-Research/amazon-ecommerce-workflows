@@ -19,7 +19,7 @@ Find Amazon products, watch prices and stock, and send review signals to your te
 | [Amazon Best Sellers Rank Tracker](https://apify.com/deepmine/amazon-best-sellers-rank-tracker) | `deepmine/amazon-best-sellers-rank-tracker` | Repeated snapshots of category rank | `categoryUrls` |
 | [Amazon Seller Contacts Scraper](https://apify.com/deepmine/amazon-seller-contacts-scraper) | `deepmine/amazon-seller-contacts-scraper` | Third-party seller profiles and the products they sell | `startUrls`, `sellerIds`, or `asins` |
 
-The individual review Actor, `deepmine/amazon-reviews-scraper`, requires separate account access. The public ASIN Actor exposes the reviews visible on a product page in `topReviews`. Amazon may show a short preview or no reviews to signed-out visitors, including when ratings are visible.
+For reviews, the ASIN Actor returns the reviews visible on each product page in `topReviews`. Amazon may show a short preview or no reviews to signed-out visitors, including when ratings are visible.
 
 ## Run a quickstart
 
@@ -43,7 +43,7 @@ node examples/node/quickstart.mjs product
 node examples/node/quickstart.mjs reviews
 ```
 
-Both scripts read [examples/inputs.json](examples/inputs.json) and print up to 100 rows as JSON Lines. Edit the keyword, marketplace, or ASINs there. Add `--print-input` to check the request offline. Running without that flag starts a billable Actor run. The `reviews` command needs access to the individual review Actor; use `product` and inspect `topReviews` for the public preview.
+Both scripts read [examples/inputs.json](examples/inputs.json) and print up to 100 rows as JSON Lines. Edit the keyword, marketplace, or ASINs there. Add `--print-input` to check the request offline. Running without that flag starts a billable Actor run. The `reviews` command runs the ASIN Actor on a UK product so you can inspect `topReviews`.
 
 ## Import an n8n workflow
 
@@ -66,7 +66,7 @@ Select a Slack OAuth2 credential and channel ID in **Post Price and Stock Alert 
 
 ### Review signals in Notion or a CRM
 
-Import [Amazon Review Intelligence](workflows/n8n/amazon-review-intelligence-notion.json). It runs daily at 09:00 UTC. In **Choose Review Source**, set the ASINs and marketplace under `preview`. If your account has access to the individual review Actor, set `source` to `reviews` and edit that input instead.
+Import [Amazon Review Intelligence](workflows/n8n/amazon-review-intelligence-notion.json). It runs daily at 09:00 UTC. In **Choose Review Source**, set the ASINs and marketplace under `preview`.
 
 The workflow keeps reviews rated two stars or less and reviews marked as verified purchases. It sends the rating, verification status, excerpt, and source link. It omits reviewer profile fields. The first run can include older reviews from the visible sample. It remembers delivered review keys for 30 days, so a long gap or a partial delivery failure can produce repeats.
 
@@ -79,7 +79,7 @@ The workflow keeps reviews rated two stars or less and reviews marked as verifie
 2. Copy the [amazon-ecommerce skill](skills/amazon-ecommerce/SKILL.md) folder into `.claude/skills/` for Claude Code or `.cursor/skills/` for Cursor. In another agent, provide the skill file as project instructions.
 3. Try asking: “Find up to ten Amazon UK results for wireless earbuds. Give me the ASINs and source URLs. Note any missing prices.” Fetch the Actor schema and confirm the run limit first.
 
-The MCP config lists the public Actors. If you have access to `deepmine/amazon-reviews-scraper`, add it to the server URL's comma-separated `tools` list.
+The MCP config lists every Actor in the table above. For reviews, ask the agent to read `topReviews` from Amazon ASIN Scraper.
 
 ## Verify locally
 

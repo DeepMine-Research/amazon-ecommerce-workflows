@@ -15,7 +15,7 @@ Use the Apify MCP connection in [the repository setup guide](https://github.com/
 | Research bestseller lists | `deepmine/amazon-best-sellers-scraper` | `categoryUrls`, `maxItemsPerStartUrl` |
 | Track a list's ranks | `deepmine/amazon-best-sellers-rank-tracker` | `categoryUrls`, `maxItemsPerStartUrl` |
 | Find third-party sellers | `deepmine/amazon-seller-contacts-scraper` | `startUrls` or `sellerIds`, then `maxSellersPerInput` |
-| Inspect review signals with an authorized account | `deepmine/amazon-reviews-scraper` | `asins` and `country`, or `productUrls`; set `maxReviewsPerProduct` and `maxItems` |
+| Inspect review signals | `deepmine/amazon-asin-scraper` | `asins` and `domain`, or `productUrls`; set `maxOffers` to 0 and read `topReviews` |
 
 1. Fetch the selected Actor's input schema before calling it. The review Actor requires separate access.
 2. Read the run's dataset after success. Keep product or review URLs as citations and report the marketplace.
