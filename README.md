@@ -11,7 +11,7 @@ Find Amazon products, watch prices and stock, and send review signals to your te
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/amazon-scraper -->
-**Price, checked December 15, 2026:** [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) costs $0.29 on Free and $0.19 on Business per 1,000 products, with no start fee.
+**Price, checked December 21, 2026:** [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) costs $0.25 on Free and $0.19 on Business per 1,000 products, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `GsN8igy4o34xIpKM8`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
