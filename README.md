@@ -17,7 +17,7 @@ Each snippet runs it by its permanent Actor ID, `GsN8igy4o34xIpKM8`, which stays
 
 Copy your `APIFY_TOKEN` from the [Apify integrations settings](https://console.apify.com/settings/integrations) first.
 
-**Python** (`pip install "apify-client>=3"`)
+**Python** (`pip install "apify-client>=2.5"`)
 
 ```python
 import os
@@ -33,7 +33,9 @@ run = client.actor("GsN8igy4o34xIpKM8").call(  # Amazon Scraper
     },
     max_total_charge_usd=Decimal("0.05"),
 )
-for item in client.dataset(run.default_dataset_id).iterate_items():
+if not isinstance(run, dict):  # apify-client 3 returns an object
+    run = {"defaultDatasetId": run.default_dataset_id}
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item)
 ```
 
@@ -89,7 +91,7 @@ Use Python 3.10+ or Node.js 20+. Install the [Apify client](https://docs.apify.c
 [Python quickstart](examples/python/quickstart.py):
 
 ```sh
-python3 -m pip install 'apify-client>=2,<3'
+python3 -m pip install 'apify-client>=2.5,<4'
 python3 examples/python/quickstart.py search
 python3 examples/python/quickstart.py product
 python3 examples/python/quickstart.py reviews
