@@ -1,5 +1,39 @@
 # Amazon Ecommerce Workflows
 
+## Switch from Junglee in 10 seconds
+
+**From $0.19/1K Amazon products, all-in, $0 start, no login. 15x cheaper than the most used Amazon product scraper on Apify.** Across the four jobs below the gap is 6x to 17x. For the first row, change one Actor ID and keep your input:
+
+```diff
+- run = client.actor("junglee/Amazon-crawler").call(run_input=run_input)
++ run = client.actor("deepmine/amazon-scraper").call(run_input=run_input)
+```
+
+<!-- price-sync: ignore -->
+| Job | You use today | Preternix Actor | Starter | Business | Cheaper |
+| --- | --- | --- | ---: | ---: | ---: |
+| Products | `junglee/Amazon-crawler` | [`deepmine/amazon-scraper`](https://apify.com/deepmine/amazon-scraper) | $4.00 to **$0.25** | $3.00 to **$0.19** | **15x** |
+| Search results, organic | `santamaria-automations/amazon-search-scraper` | [`deepmine/amazon-search-scraper`](https://apify.com/deepmine/amazon-search-scraper) | $1.80 to **$0.24** | $1.50 to **$0.18** | **7x** |
+| Best Sellers lists | `junglee/amazon-bestsellers` | [`deepmine/amazon-best-sellers-scraper`](https://apify.com/deepmine/amazon-best-sellers-scraper) | $5.00 to **$0.24** | $3.20 to **$0.18** | **17x** |
+| Seller contacts | `memo23/amazon-sellers-scraper` | [`deepmine/amazon-seller-contacts-scraper`](https://apify.com/deepmine/amazon-seller-contacts-scraper) | $4.00 to **$0.59** | $3.20 to **$0.39** | **6x** |
+
+USD per 1,000 results, Apify Store list prices checked December 22, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out. [Amazon Search Scraper](https://apify.com/deepmine/amazon-search-scraper) adds $0.79 per 1,000 products on every plan, only when you turn on sponsored results.
+
+**Input mapping, first row:** `categoryOrProductUrls`, `maxItemsPerStartUrl`, `scrapeProductDetails`, `maxOffers` and `scrapeSellers` keep their names. Seller offers, seller details and a delivery ZIP are in the price. Not offered: full review lists.
+
+What you pay on each plan, with a $0 start fee:
+
+| Preternix price per 1,000 | Free | Starter | Scale | Business |
+| --- | ---: | ---: | ---: | ---: |
+| `deepmine/amazon-scraper` (Amazon products) | $0.25 | $0.25 | $0.22 | $0.19 |
+| `deepmine/amazon-search-scraper` (search results) | $0.24 | $0.24 | $0.22 | $0.18 |
+| `deepmine/amazon-best-sellers-scraper` (products) | $0.24 | $0.24 | $0.21 | $0.18 |
+| `deepmine/amazon-seller-contacts-scraper` (sellers) | $0.59 | $0.59 | $0.49 | $0.39 |
+
+You need an Apify account and token to run the Actors. The other rows can use different field names, so check the [Junglee guide](migrations/from-junglee.md) before you switch them.
+
+**Ready to import:** [n8n](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/n8n/amazon.json), [Make](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/make/amazon.json) and [MCP](https://github.com/Preternix/apify-n8n-templates/blob/main/drop-in/mcp/amazon.json) files for this job, the [switch guide](https://preternix.com/switch/amazon/) on [preternix.com](https://preternix.com), or [all templates](https://preternix.com/templates/).
+
 Find Amazon products, watch prices and stock, and send review signals to your team. This kit includes Python and Node.js quickstarts, two n8n workflows, offline migration converters, and setup for AI assistants.
 
 - [Choose an Actor](#choose-an-actor)
@@ -8,10 +42,12 @@ Find Amazon products, watch prices and stock, and send review signals to your te
 - [Import an n8n workflow](#import-an-n8n-workflow)
 - [Connect MCP and install the skill](#connect-mcp-and-install-the-skill)
 
+> **Running 100k+ rows a month?** Email enterprise@preternix.com for a free 1,000-row side-by-side test and a Business plan cost projection.
+
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/amazon-scraper -->
-**Price, checked December 21, 2026:** [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) costs $0.25 on Free and $0.19 on Business per 1,000 products, with no start fee.
+**Price, checked December 22, 2026:** [Amazon Scraper](https://apify.com/deepmine/amazon-scraper) costs $0.25 on Free and $0.19 on Business per 1,000 products, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `GsN8igy4o34xIpKM8`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
