@@ -15,6 +15,22 @@ def fail(message):
     sys.exit(f"check_examples: {message}")
 
 
+def nocode(part, quick, blocks, cap):
+    """The n8n node, the Make settings and the MCP address start the same Actor with the same input and cap."""
+    actor = re.search(r'client\.actor\("(\w+)"\)', blocks["python"]).group(1)
+    url = f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?maxTotalChargeUsd={cap}"
+    n8n, mcp = (json.loads(block) for block in re.findall("^" + FENCE + r"json\n(.*?)^" + FENCE + "$", part, re.S | re.M))
+    (node,) = n8n["nodes"]
+    if node["parameters"]["url"] != url or json.loads(node["parameters"]["jsonBody"]) != quick or "credentials" in node:
+        fail("the n8n node differs from the quickstart, or carries a credential")
+    make = dict(re.findall(r"^\| ([\w ]+) \| (.+) \|$", part, re.M))
+    if make.get("URL") != f"`{url}`" or json.loads(make.get("Request content", "null").strip("`")) != quick:
+        fail("the Make settings differ from the quickstart")
+    (server,) = mcp["mcpServers"].values()
+    if not re.fullmatch(r"https://mcp\.apify\.com/\?tools=call-actor,deepmine/[\w-]+", server["url"]):
+        fail("the MCP address must load call-actor and one Actor")
+
+
 def main():
     presets = sorted((ROOT / "examples" / "presets").glob("*.json"))
     if len(presets) < 3:
@@ -45,6 +61,8 @@ def main():
     if len({value for pair in caps for value in pair if value}) != 1:
         fail("all snippets must use the same maxTotalChargeUsd cap")
 
+    nocode(part, quick, blocks, {value for pair in caps for value in pair if value}.pop())
+
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp, "quickstart.mjs")
         script.write_text(blocks["typescript"], encoding="utf-8")
@@ -52,7 +70,7 @@ def main():
         shell = Path(tmp, "quickstart.sh")
         shell.write_text(blocks["bash"], encoding="utf-8")
         subprocess.run(["bash", "-n", str(shell)], check=True)
-    print(f"check_examples: {len(presets)} presets and 3 quickstart snippets OK")
+    print(f"check_examples: {len(presets)} presets and 6 quickstart snippets OK")
 
 
 if __name__ == "__main__":
